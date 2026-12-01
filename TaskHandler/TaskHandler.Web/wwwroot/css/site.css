@@ -29,3 +29,27 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.password-requirements li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  color: var(--bs-secondary-color);
+  transition: color 0.15s ease-in-out;
+}
+
+.password-requirements .requirement-icon {
+  display: inline-block;
+  width: 1rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.password-requirements li[data-state="met"] {
+  color: var(--bs-success);
+}
+
+.password-requirements li[data-state="unmet"] {
+  color: var(--bs-danger);
+}
