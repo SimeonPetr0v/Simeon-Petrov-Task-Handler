@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using TaskHandler.Data.Constants;
 using TaskHandler.Data.Entities;
 
 namespace TaskHandler.Web.Areas.Identity.Pages.Account;
@@ -56,6 +57,12 @@ public class RegisterModel(
         }
 
         logger.LogInformation("User {Email} created a new account with password.", Input.Email);
+
+        var roleResult = await userManager.AddToRoleAsync(user, RoleNames.Employee);
+        if (!roleResult.Succeeded)
+        {
+            logger.LogWarning("User {Email} could not be added to role {Role}.", Input.Email, RoleNames.Employee);
+        }
 
         await SendConfirmationEmailAsync(user, returnUrl);
 

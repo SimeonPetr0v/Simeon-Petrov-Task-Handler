@@ -2,6 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TaskHandler.Data;
 using TaskHandler.Data.Entities;
+using TaskHandler.Services.Seeding;
+using TaskHandler.Services.Seeding.Contracts;
+using TaskHandler.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,9 +29,15 @@ builder.Services
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+builder.Services.Configure<SeedUsersOptions>(
+    builder.Configuration.GetSection(SeedUsersOptions.SectionName));
+builder.Services.AddScoped<IUserSeeder, UserSeeder>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+await app.SeedDevelopmentUsersAsync();
 
 if (app.Environment.IsDevelopment())
 {
@@ -54,4 +63,4 @@ app.MapControllerRoute(
 app.MapRazorPages()
     .WithStaticAssets();
 
-app.Run();
+await app.RunAsync();
