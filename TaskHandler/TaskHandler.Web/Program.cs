@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskHandler.Data;
 using TaskHandler.Data.Entities;
+using TaskHandler.Services.Clients;
+using TaskHandler.Services.Clients.Contracts;
 using TaskHandler.Services.Seeding;
 using TaskHandler.Services.Seeding.Contracts;
 using TaskHandler.Web.Infrastructure;
@@ -32,8 +35,10 @@ builder.Services
 builder.Services.Configure<SeedUsersOptions>(
     builder.Configuration.GetSection(SeedUsersOptions.SectionName));
 builder.Services.AddScoped<IUserSeeder, UserSeeder>();
+builder.Services.AddScoped<IClientService, ClientService>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
 var app = builder.Build();
 

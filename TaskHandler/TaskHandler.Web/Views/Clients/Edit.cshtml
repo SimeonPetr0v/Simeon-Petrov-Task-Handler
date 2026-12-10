@@ -1,0 +1,22 @@
+@model ClientFormModel
+@{
+    ViewData["Title"] = "Редакция на клиент";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <form asp-action="Edit" asp-route-id="@ViewData["ClientId"]" method="post">
+            <partial name="_ClientForm" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Запази</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
