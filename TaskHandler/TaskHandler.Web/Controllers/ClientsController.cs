@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskHandler.Data.Constants;
-using TaskHandler.Services.Clients;
 using TaskHandler.Services.Clients.Contracts;
 using TaskHandler.Services.Clients.Models;
+using TaskHandler.Services.Common;
 using TaskHandler.Web.Infrastructure;
 using TaskHandler.Web.Models.Clients;
 
@@ -71,7 +71,7 @@ public class ClientsController(IClientService clientService) : Controller
 
         var result = await clientService.UpdateAsync(id, model, cancellationToken);
 
-        if (result.Error == ClientService.NotFoundError)
+        if (result.ErrorKind == ServiceErrorKind.NotFound)
         {
             return NotFound();
         }

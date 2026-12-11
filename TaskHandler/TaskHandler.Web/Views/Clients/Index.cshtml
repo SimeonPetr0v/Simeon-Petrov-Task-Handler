@@ -54,7 +54,9 @@ else
                         <td class="fw-semibold">@client.Name</td>
                         <td>@(client.Email ?? "—")</td>
                         <td>@(client.Phone ?? "—")</td>
-                        <td class="text-end">@client.ProjectCount</td>
+                        <td class="text-end">
+                            <a asp-controller="Projects" asp-action="Index" asp-route-clientId="@client.Id" asp-route-showArchived="true">@client.ProjectCount</a>
+                        </td>
                         <td>
                             @if (client.IsArchived)
                             {

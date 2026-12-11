@@ -2,6 +2,7 @@ using TaskHandler.Data;
 using TaskHandler.Data.Entities;
 using TaskHandler.Services.Clients;
 using TaskHandler.Services.Clients.Models;
+using TaskHandler.Services.Common;
 
 namespace TaskHandler.Tests.Clients;
 
@@ -99,6 +100,7 @@ public class ClientServiceTests : IDisposable
         var result = await service.UpdateAsync(999, new ClientFormModel { Name = "Някой" });
 
         Assert.False(result.Succeeded);
+        Assert.Equal(ServiceErrorKind.NotFound, result.ErrorKind);
         Assert.Equal(ClientService.NotFoundError, result.Error);
     }
 

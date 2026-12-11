@@ -2,17 +2,23 @@ namespace TaskHandler.Services.Common;
 
 public class ServiceResult
 {
-    protected ServiceResult(bool succeeded, string? error)
+    protected ServiceResult(ServiceErrorKind errorKind, string? error)
     {
-        Succeeded = succeeded;
+        ErrorKind = errorKind;
         Error = error;
     }
 
-    public bool Succeeded { get; }
+    public bool Succeeded => ErrorKind == ServiceErrorKind.None;
+
+    public ServiceErrorKind ErrorKind { get; }
 
     public string? Error { get; }
 
-    public static ServiceResult Success() => new(true, null);
+    public static ServiceResult Success() => new(ServiceErrorKind.None, null);
 
-    public static ServiceResult Failure(string error) => new(false, error);
+    public static ServiceResult Failure(string error) => new(ServiceErrorKind.Validation, error);
+
+    public static ServiceResult NotFound(string error) => new(ServiceErrorKind.NotFound, error);
+
+    public static ServiceResult Forbidden(string error) => new(ServiceErrorKind.Forbidden, error);
 }

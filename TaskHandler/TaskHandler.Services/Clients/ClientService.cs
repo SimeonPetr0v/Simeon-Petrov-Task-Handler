@@ -79,7 +79,7 @@ public class ClientService(ApplicationDbContext context) : IClientService
 
         if (client is null)
         {
-            return ServiceResult.Failure(NotFoundError);
+            return ServiceResult.NotFound(NotFoundError);
         }
 
         var name = model.Name.Trim();
@@ -103,7 +103,7 @@ public class ClientService(ApplicationDbContext context) : IClientService
 
         if (client is null)
         {
-            return ServiceResult.Failure(NotFoundError);
+            return ServiceResult.NotFound(NotFoundError);
         }
 
         client.IsArchived = isArchived;
@@ -117,7 +117,7 @@ public class ClientService(ApplicationDbContext context) : IClientService
 
         if (client is null)
         {
-            return ServiceResult.Failure(NotFoundError);
+            return ServiceResult.NotFound(NotFoundError);
         }
 
         if (await context.Projects.AnyAsync(project => project.ClientId == id, cancellationToken))

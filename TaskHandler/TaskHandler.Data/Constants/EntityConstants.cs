@@ -4,6 +4,8 @@ public static class EntityConstants
 {
     public const int MoneyPrecision = 18;
     public const int MoneyScale = 2;
+    public const string HourlyRateMin = "0";
+    public const string HourlyRateMax = "100000";
 
     public static class User
     {

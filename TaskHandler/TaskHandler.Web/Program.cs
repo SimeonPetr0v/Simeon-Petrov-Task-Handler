@@ -1,10 +1,14 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskHandler.Data;
 using TaskHandler.Data.Entities;
 using TaskHandler.Services.Clients;
 using TaskHandler.Services.Clients.Contracts;
+using TaskHandler.Services.Projects;
+using TaskHandler.Services.Projects.Contracts;
 using TaskHandler.Services.Seeding;
 using TaskHandler.Services.Seeding.Contracts;
 using TaskHandler.Web.Infrastructure;
@@ -36,9 +40,21 @@ builder.Services.Configure<SeedUsersOptions>(
     builder.Configuration.GetSection(SeedUsersOptions.SectionName));
 builder.Services.AddScoped<IUserSeeder, UserSeeder>();
 builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IProjectService, ProjectService>();
 
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.UseBulgarianModelBinding();
+});
+
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var bulgarian = new CultureInfo("bg-BG", useUserOverride: false);
+    options.DefaultRequestCulture = new RequestCulture(bulgarian);
+    options.SupportedCultures = [bulgarian];
+    options.SupportedUICultures = [bulgarian];
+});
 
 var app = builder.Build();
 
@@ -55,6 +71,7 @@ else
 }
 
 app.UseHttpsRedirection();
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthorization();
 

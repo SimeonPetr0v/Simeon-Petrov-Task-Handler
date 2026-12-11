@@ -1,0 +1,38 @@
+@model ProjectFormModel
+@{
+    var clientOptions = ViewData["ClientOptions"] as IEnumerable<SelectListItem> ?? [];
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="ClientId" class="form-label"></label>
+    <select asp-for="ClientId" class="form-select" asp-items="clientOptions">
+        <option value="0">— изберете клиент —</option>
+    </select>
+    <span asp-validation-for="ClientId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="HourlyRate" class="form-label"></label>
+    <input asp-for="HourlyRate" type="text" inputmode="decimal" class="form-control" placeholder="напр. 40,50" />
+    <div class="form-text">Ако е празно, се използва ставката на служителя.</div>
+    <span asp-validation-for="HourlyRate" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsBillable" class="form-check-input" />
+    <label asp-for="IsBillable" class="form-check-label"></label>
+</div>
