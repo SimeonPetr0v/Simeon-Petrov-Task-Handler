@@ -9,6 +9,8 @@ using TaskHandler.Services.Clients;
 using TaskHandler.Services.Clients.Contracts;
 using TaskHandler.Services.Projects;
 using TaskHandler.Services.Projects.Contracts;
+using TaskHandler.Services.Projects.Members;
+using TaskHandler.Services.Projects.Members.Contracts;
 using TaskHandler.Services.Seeding;
 using TaskHandler.Services.Seeding.Contracts;
 using TaskHandler.Web.Infrastructure;
@@ -41,6 +43,7 @@ builder.Services.Configure<SeedUsersOptions>(
 builder.Services.AddScoped<IUserSeeder, UserSeeder>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
+builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -58,7 +61,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 
 var app = builder.Build();
 
-await app.SeedDevelopmentUsersAsync();
+await app.PrepareDevelopmentDatabaseAsync();
 
 if (app.Environment.IsDevelopment())
 {

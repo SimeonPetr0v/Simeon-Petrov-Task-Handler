@@ -1,0 +1,131 @@
+@using TaskHandler.Services.Projects.Members.Models
+@using TaskHandler.Services.Rates
+@model ProjectMembersPageModel
+@{
+    ViewData["Title"] = $"Участници – {Model.ProjectName}";
+
+    static string RateSourceText(HourlyRateSource source) => source switch
+    {
+        HourlyRateSource.Member => "ставка в проекта",
+        HourlyRateSource.Project => "ставка на проекта",
+        HourlyRateSource.UserDefault => "ставка по подразбиране",
+        _ => "няма ставка",
+    };
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Projects" asp-action="Index">Проекти</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.ProjectName</li>
+    </ol>
+</nav>
+
+<h1>Участници</h1>
+<p class="text-body-secondary">
+    Проект <strong>@Model.ProjectName</strong> на клиент <strong>@Model.ClientName</strong>.
+    Ставка на проекта: <strong>@(Model.ProjectHourlyRate is null ? "няма" : $"{Model.ProjectHourlyRate:N2} лв")</strong>.
+</p>
+
+<div class="alert alert-light border small">
+    Ставката за всеки запис се избира в този ред: <strong>ставка на служителя в проекта</strong> →
+    <strong>ставка на проекта</strong> → <strong>ставка на служителя по подразбиране</strong>.
+    Оставете полето празно, за да се използва следващото ниво.
+</div>
+
+@if (Model.Members.Count == 0)
+{
+    <div class="alert alert-light border">Проектът все още няма участници.</div>
+}
+else
+{
+    <div class="table-responsive mb-4">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Служител</th>
+                    <th scope="col">Ставка в проекта (лв.)</th>
+                    <th scope="col">Мениджър на проекта</th>
+                    <th scope="col" class="text-end">Ефективна ставка</th>
+                    <th scope="col" class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var member in Model.Members)
+                {
+                    var formId = $"member-{member.UserId}";
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@member.DisplayName</div>
+                            @if (member.Email != member.DisplayName)
+                            {
+                                <div class="small text-body-secondary">@member.Email</div>
+                            }
+                        </td>
+                        <td style="max-width: 10rem">
+                            <input form="@formId" name="HourlyRate" type="text" inputmode="decimal"
+                                   class="form-control form-control-sm" value="@member.HourlyRate?.ToString("0.##")"
+                                   placeholder="—" aria-label="Ставка в проекта за @member.DisplayName" />
+                        </td>
+                        <td>
+                            <div class="form-check">
+                                <input form="@formId" name="IsProjectManager" type="checkbox" value="true"
+                                       class="form-check-input" id="manager-@member.UserId" checked="@member.IsProjectManager" />
+                                <label class="form-check-label visually-hidden" for="manager-@member.UserId">Мениджър на проекта</label>
+                            </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @(member.EffectiveHourlyRate is null ? "—" : $"{member.EffectiveHourlyRate:N2} лв.")
+                            <div class="small text-body-secondary">@RateSourceText(member.RateSource)</div>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <form id="@formId" asp-action="Update" asp-route-projectId="@Model.ProjectId" asp-route-userId="@member.UserId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Запази</button>
+                                </form>
+                                <form asp-action="Remove" asp-route-projectId="@Model.ProjectId" asp-route-userId="@member.UserId" method="post"
+                                      data-confirm="Да премахна ли @member.DisplayName от проекта?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Премахни</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2 class="h4">Добавяне на участник</h2>
+
+@if (Model.AvailableUsers.Count == 0)
+{
+    <p class="text-body-secondary">Всички активни потребители вече участват в проекта.</p>
+}
+else
+{
+    <form asp-action="Add" asp-route-projectId="@Model.ProjectId" method="post" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="UserId" class="form-label">Служител</label>
+            <select id="UserId" name="UserId" class="form-select" required>
+                <option value="">— изберете —</option>
+                @foreach (var option in Model.AvailableUsers)
+                {
+                    <option value="@option.Value">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="HourlyRate" class="form-label">Ставка в проекта (лв.)</label>
+            <input id="HourlyRate" name="HourlyRate" type="text" inputmode="decimal" class="form-control" placeholder="по избор" />
+        </div>
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input id="IsProjectManager" name="IsProjectManager" type="checkbox" value="true" class="form-check-input" />
+                <label for="IsProjectManager" class="form-check-label">Мениджър</label>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Добави</button>
+        </div>
+    </form>
+}

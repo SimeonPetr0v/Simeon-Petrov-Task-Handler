@@ -210,13 +210,7 @@ public class ProjectService(ApplicationDbContext context) : IProjectService
 
     private IQueryable<Project> VisibleProjects(CurrentUser user)
     {
-        if (user.IsAdministrator)
-        {
-            return context.Projects;
-        }
-
-        return context.Projects.Where(project => project.Members.Any(
-            member => member.UserId == user.Id && member.IsProjectManager));
+        return context.Projects.ManagedBy(user);
     }
 
     private async Task<ServiceResult> CheckAccessAsync(int id, CurrentUser user, CancellationToken cancellationToken)
