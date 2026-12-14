@@ -1,0 +1,23 @@
+@using TaskHandler.Services.Projects.Tasks.Models
+@model ProjectTaskFormModel
+@{
+    ViewData["Title"] = "Нова задача";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <form asp-action="Create" asp-route-projectId="@ViewData["ProjectId"]" method="post">
+            <partial name="_TaskForm" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Създай</button>
+                <a class="btn btn-outline-secondary" asp-action="Index" asp-route-projectId="@ViewData["ProjectId"]">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

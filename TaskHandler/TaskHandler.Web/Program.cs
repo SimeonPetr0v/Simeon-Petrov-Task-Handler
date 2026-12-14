@@ -11,6 +11,8 @@ using TaskHandler.Services.Projects;
 using TaskHandler.Services.Projects.Contracts;
 using TaskHandler.Services.Projects.Members;
 using TaskHandler.Services.Projects.Members.Contracts;
+using TaskHandler.Services.Projects.Tasks;
+using TaskHandler.Services.Projects.Tasks.Contracts;
 using TaskHandler.Services.Seeding;
 using TaskHandler.Services.Seeding.Contracts;
 using TaskHandler.Web.Infrastructure;
@@ -44,6 +46,7 @@ builder.Services.AddScoped<IUserSeeder, UserSeeder>();
 builder.Services.AddScoped<IClientService, ClientService>();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
+builder.Services.AddScoped<IProjectTaskService, ProjectTaskService>();
 
 builder.Services.AddControllersWithViews(options =>
 {
