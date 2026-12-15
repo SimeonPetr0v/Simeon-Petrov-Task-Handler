@@ -1,0 +1,66 @@
+@using TaskHandler.Services.TimeEntries.Models
+@model TimeEntryFormModel
+@{
+    var taskOptions = ViewData["TaskOptions"] as IEnumerable<SelectListItem> ?? [];
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+@if (!taskOptions.Any())
+{
+    <div class="alert alert-warning">
+        Все още не участвате в нито един активен проект със задачи. Помолете мениджъра на проекта да ви добави.
+    </div>
+}
+
+<div class="mb-3">
+    <label asp-for="ProjectTaskId" class="form-label"></label>
+    <select asp-for="ProjectTaskId" class="form-select" asp-items="taskOptions">
+        <option value="0">— изберете задача —</option>
+    </select>
+    <span asp-validation-for="ProjectTaskId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="WorkDate" class="form-label"></label>
+    <input asp-for="WorkDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" style="max-width: 14rem" />
+    <span asp-validation-for="WorkDate" class="text-danger"></span>
+</div>
+
+<fieldset class="border rounded p-3 mb-3">
+    <legend class="float-none w-auto px-2 fs-6 mb-0">Време</legend>
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-3">
+            <label asp-for="StartTime" class="form-label"></label>
+            <input asp-for="StartTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        </div>
+        <div class="col-6 col-md-3">
+            <label asp-for="EndTime" class="form-label"></label>
+            <input asp-for="EndTime" type="time" asp-format="{0:HH:mm}" class="form-control" />
+        </div>
+        <div class="col-12 col-md-1 text-md-center text-body-secondary pb-md-2">или</div>
+        <div class="col-6 col-md-2">
+            <label asp-for="Hours" class="form-label"></label>
+            <input asp-for="Hours" class="form-control" min="0" max="24" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label asp-for="Minutes" class="form-label"></label>
+            <input asp-for="Minutes" class="form-control" min="0" max="59" step="5" />
+        </div>
+    </div>
+    <div class="form-text">Попълнете начало и край (напр. 09:00 – 11:30) или само продължителност. Край преди началото означава, че работата е минала през полунощ.</div>
+    <span asp-validation-for="Hours" class="text-danger d-block"></span>
+    <span asp-validation-for="Minutes" class="text-danger d-block"></span>
+</fieldset>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-3">
+    <input asp-for="IsBillable" class="form-check-input" />
+    <label asp-for="IsBillable" class="form-check-label"></label>
+    <div class="form-text">При нетаксуем проект записът винаги е нетаксуем.</div>
+</div>

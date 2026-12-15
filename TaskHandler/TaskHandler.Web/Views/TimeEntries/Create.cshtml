@@ -1,0 +1,23 @@
+@using TaskHandler.Services.TimeEntries.Models
+@model TimeEntryFormModel
+@{
+    ViewData["Title"] = "Нов запис на време";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-9 col-xl-8">
+        <form asp-action="Create" method="post">
+            <partial name="_TimeEntryForm" model="Model" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Запиши</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Отказ</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
