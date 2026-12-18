@@ -1,27 +1,35 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using TaskHandler.Services.Common;
 using TaskHandler.Services.Common.Contracts;
 using TaskHandler.Services.TimeEntries.Contracts;
 using TaskHandler.Services.TimeEntries.Models;
+using TaskHandler.Services.Timer.Contracts;
 using TaskHandler.Web.Infrastructure;
 using TaskHandler.Web.Models.TimeEntries;
 
 namespace TaskHandler.Web.Controllers;
 
 [Authorize]
-public class TimeEntriesController(ITimeEntryService timeEntryService, IAppClock clock) : Controller
+public class TimeEntriesController(
+    ITimeEntryService timeEntryService,
+    ITimerService timerService,
+    IAppClock clock) : Controller
 {
     private const string TaskOptionsKey = "TaskOptions";
 
     [HttpGet]
     public async Task<IActionResult> Index(DateOnly? week, CancellationToken cancellationToken)
     {
+        var user = User.ToCurrentUser();
         var today = clock.Today();
-        var model = await timeEntryService.GetWeekAsync(User.ToCurrentUser(), week ?? today, cancellationToken);
+        var model = await timeEntryService.GetWeekAsync(user, week ?? today, cancellationToken);
+        var runningTimer = await timerService.GetRunningAsync(user, cancellationToken);
+        var taskOptions = runningTimer is null
+            ? (await timeEntryService.GetTaskOptionsAsync(user, null, cancellationToken)).ToGroupedSelectList()
+            : [];
 
-        return View(new TimeEntryIndexViewModel(model, today));
+        return View(new TimeEntryIndexViewModel(model, today, runningTimer, taskOptions));
     }
 
     [HttpGet]
@@ -115,19 +123,6 @@ public class TimeEntriesController(ITimeEntryService timeEntryService, IAppClock
     private async Task LoadTaskOptionsAsync(int? includeTaskId, CancellationToken cancellationToken)
     {
         var options = await timeEntryService.GetTaskOptionsAsync(User.ToCurrentUser(), includeTaskId, cancellationToken);
-        var groups = new Dictionary<string, SelectListGroup>();
-
-        ViewData[TaskOptionsKey] = options
-            .Select(option =>
-            {
-                if (!groups.TryGetValue(option.Group, out var group))
-                {
-                    group = new SelectListGroup { Name = option.Group };
-                    groups[option.Group] = group;
-                }
-
-                return new SelectListItem(option.TaskName, option.TaskId.ToString()) { Group = group };
-            })
-            .ToList();
+        ViewData[TaskOptionsKey] = options.ToGroupedSelectList();
     }
 }

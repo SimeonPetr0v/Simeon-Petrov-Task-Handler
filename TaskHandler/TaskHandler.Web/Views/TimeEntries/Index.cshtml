@@ -14,6 +14,8 @@
     <a class="btn btn-primary" asp-action="Create" asp-route-date="@(isCurrentWeek ? null : weekParameter)">Нов запис</a>
 </div>
 
+<partial name="_TimerPanel" model="Model" />
+
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <a class="btn btn-outline-secondary" asp-action="Index" asp-route-week="@previousWeek" aria-label="Предишна седмица">&larr;</a>
     <span class="fw-semibold">@week.WeekStart.ToString("dd.MM.yyyy") – @week.WeekEnd.ToString("dd.MM.yyyy")</span>
@@ -88,6 +90,10 @@ else
                         </td>
                         <td class="text-nowrap">
                             @(entry.StartTime is null ? "—" : $"{entry.StartTime:HH\\:mm} – {entry.EndTime:HH\\:mm}")
+                            @if (entry.Source == TaskHandler.Data.Enums.TimeEntrySource.Timer)
+                            {
+                                <span class="badge text-bg-light border ms-1">таймер</span>
+                            }
                         </td>
                         <td class="text-end">@DisplayFormat.Duration(entry.DurationMinutes)</td>
                         <td>@(entry.IsBillable ? "да" : "не")</td>
@@ -107,4 +113,8 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@section Scripts {
+    <script src="~/js/timer.js" asp-append-version="true"></script>
 }

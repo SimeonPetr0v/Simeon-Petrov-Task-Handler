@@ -19,6 +19,8 @@ using TaskHandler.Services.Seeding;
 using TaskHandler.Services.Seeding.Contracts;
 using TaskHandler.Services.TimeEntries;
 using TaskHandler.Services.TimeEntries.Contracts;
+using TaskHandler.Services.Timer;
+using TaskHandler.Services.Timer.Contracts;
 using TaskHandler.Web.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -52,6 +54,7 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
 builder.Services.AddScoped<IProjectTaskService, ProjectTaskService>();
 builder.Services.AddScoped<ITimeEntryService, TimeEntryService>();
+builder.Services.AddScoped<ITimerService, TimerService>();
 builder.Services.AddSingleton<IAppClock, BulgarianClock>();
 
 builder.Services.AddControllersWithViews(options =>

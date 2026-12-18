@@ -137,7 +137,7 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
         CurrentUser user,
         CancellationToken cancellationToken = default)
     {
-        var task = await GetTaskInfoAsync(model.ProjectTaskId, user, currentTaskId: null, cancellationToken);
+        var task = await TimeEntryRules.GetTaskForUserAsync(context, model.ProjectTaskId, user.Id, currentTaskId: null, cancellationToken);
 
         if (task is null)
         {
@@ -151,8 +151,6 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
             return ServiceResult<int>.Failure(timing.Error!);
         }
 
-        var userDefaultRate = await GetUserDefaultRateAsync(user, cancellationToken);
-
         var entry = new TimeEntry
         {
             UserId = user.Id,
@@ -163,7 +161,7 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
             DurationMinutes = timing.Value.DurationMinutes,
             Description = Normalize(model.Description),
             IsBillable = model.IsBillable && task.ProjectIsBillable,
-            HourlyRate = HourlyRateResolver.Resolve(task.MemberRate, task.ProjectRate, userDefaultRate),
+            HourlyRate = await TimeEntryRules.ResolveRateAsync(context, task, user.Id, cancellationToken),
             Source = TimeEntrySource.Manual,
         };
 
@@ -187,7 +185,7 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
         }
 
         var entry = lookup.Value!;
-        var task = await GetTaskInfoAsync(model.ProjectTaskId, user, entry.ProjectTaskId, cancellationToken);
+        var task = await TimeEntryRules.GetTaskForUserAsync(context, model.ProjectTaskId, user.Id, entry.ProjectTaskId, cancellationToken);
 
         if (task is null)
         {
@@ -203,8 +201,7 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
 
         if (entry.ProjectTaskId != model.ProjectTaskId)
         {
-            var userDefaultRate = await GetUserDefaultRateAsync(user, cancellationToken);
-            entry.HourlyRate = HourlyRateResolver.Resolve(task.MemberRate, task.ProjectRate, userDefaultRate);
+            entry.HourlyRate = await TimeEntryRules.ResolveRateAsync(context, task, user.Id, cancellationToken);
             entry.ProjectTaskId = model.ProjectTaskId;
         }
 
@@ -247,40 +244,6 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
             : ServiceResult<TimeEntry>.Forbidden(ForbiddenError);
     }
 
-    private async Task<TaskInfo?> GetTaskInfoAsync(
-        int taskId,
-        CurrentUser user,
-        int? currentTaskId,
-        CancellationToken cancellationToken)
-    {
-        var task = await context.ProjectTasks
-            .AsNoTracking()
-            .Where(task => task.Id == taskId)
-            .Select(task => new
-            {
-                IsActive = !task.IsArchived && !task.Project.IsArchived && !task.Project.Client.IsArchived,
-                ProjectRate = task.Project.HourlyRate,
-                task.Project.IsBillable,
-                Membership = task.Project.Members
-                    .Where(member => member.UserId == user.Id)
-                    .Select(member => new { member.HourlyRate })
-                    .FirstOrDefault(),
-            })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (task is null || task.Membership is null)
-        {
-            return null;
-        }
-
-        if (!task.IsActive && taskId != currentTaskId)
-        {
-            return null;
-        }
-
-        return new TaskInfo(task.Membership.HourlyRate, task.ProjectRate, task.IsBillable);
-    }
-
     private async Task<ServiceResult<Timing>> CalculateTimingAsync(
         TimeEntryFormModel model,
         CurrentUser user,
@@ -299,18 +262,12 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
             var endUtc = clock.ToUtc(endDate, endTime);
             var minutes = (int)Math.Round((endUtc - startUtc).TotalMinutes);
 
-            if (!IsValidDuration(minutes))
+            if (!TimeEntryRules.IsValidDuration(minutes))
             {
                 return ServiceResult<Timing>.Failure(DurationRangeError);
             }
 
-            var overlaps = await context.TimeEntries.AnyAsync(
-                entry => entry.UserId == user.Id
-                    && entry.Id != excludeEntryId
-                    && entry.StartUtc != null
-                    && entry.StartUtc < endUtc
-                    && startUtc < entry.EndUtc,
-                cancellationToken);
+            var overlaps = await TimeEntryRules.OverlapsAsync(context, user.Id, startUtc, endUtc, excludeEntryId, cancellationToken);
 
             return overlaps
                 ? ServiceResult<Timing>.Failure(OverlapError)
@@ -324,31 +281,15 @@ public class TimeEntryService(ApplicationDbContext context, IAppClock clock) : I
 
         var duration = ((model.Hours ?? 0) * 60) + (model.Minutes ?? 0);
 
-        return IsValidDuration(duration)
+        return TimeEntryRules.IsValidDuration(duration)
             ? ServiceResult<Timing>.Success(new Timing(null, null, duration))
             : ServiceResult<Timing>.Failure(DurationRangeError);
-    }
-
-    private Task<decimal?> GetUserDefaultRateAsync(CurrentUser user, CancellationToken cancellationToken)
-    {
-        return context.Users
-            .Where(candidate => candidate.Id == user.Id)
-            .Select(candidate => candidate.DefaultHourlyRate)
-            .FirstOrDefaultAsync(cancellationToken);
-    }
-
-    private static bool IsValidDuration(int minutes)
-    {
-        return minutes >= EntityConstants.TimeEntry.MinDurationMinutes
-            && minutes <= EntityConstants.TimeEntry.MaxDurationMinutes;
     }
 
     private static string? Normalize(string? value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
-
-    private sealed record TaskInfo(decimal? MemberRate, decimal? ProjectRate, bool ProjectIsBillable);
 
     private sealed record Timing(DateTime? StartUtc, DateTime? EndUtc, int DurationMinutes);
 }

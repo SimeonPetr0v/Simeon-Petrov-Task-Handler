@@ -1,0 +1,68 @@
+@using TaskHandler.Web.Models.TimeEntries
+@model TimeEntryIndexViewModel
+
+@if (Model.RunningTimer is { } timer)
+{
+    <div class="card border-success mb-4 timer-panel" data-timer-running>
+        <div class="card-body d-flex flex-wrap align-items-center gap-3">
+            <div class="flex-grow-1">
+                <div class="small text-success fw-semibold">Таймерът работи от @timer.StartedOnLocal.ToString("HH:mm")</div>
+                <div class="fs-5 fw-semibold">@timer.TaskName</div>
+                <div class="small text-body-secondary">@timer.ClientName / @timer.ProjectName</div>
+                @if (!string.IsNullOrEmpty(timer.Description))
+                {
+                    <div class="small">@timer.Description</div>
+                }
+            </div>
+            <div class="timer-elapsed fs-2 fw-semibold font-monospace" data-timer-elapsed="@timer.ElapsedSeconds" aria-live="off">
+                @TimeSpan.FromSeconds(timer.ElapsedSeconds).ToString(@"h\:mm\:ss")
+            </div>
+            <div class="d-flex gap-2">
+                <form asp-controller="Timer" asp-action="Stop" method="post">
+                    <button type="submit" class="btn btn-success btn-lg">Стоп</button>
+                </form>
+                <form asp-controller="Timer" asp-action="Discard" method="post"
+                      data-confirm="Да откажа ли таймера? Времето няма да бъде записано.">
+                    <button type="submit" class="btn btn-outline-secondary btn-lg">Откажи</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card mb-4 timer-panel">
+        <div class="card-body">
+            <h2 class="h5 card-title">Таймер</h2>
+            @if (Model.TaskOptions.Count == 0)
+            {
+                <p class="text-body-secondary mb-0">Нямате активни задачи. Помолете мениджъра на проекта да ви добави.</p>
+            }
+            else
+            {
+                <form asp-controller="Timer" asp-action="Start" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="TimerProjectTaskId" class="form-label">Задача</label>
+                        <select id="TimerProjectTaskId" name="ProjectTaskId" class="form-select" asp-items="Model.TaskOptions" required>
+                            <option value="">— изберете задача —</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="TimerDescription" class="form-label">Описание</label>
+                        <input id="TimerDescription" name="Description" class="form-control" maxlength="500" placeholder="по избор" />
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check mb-2">
+                            <input id="TimerIsBillable" name="IsBillable" type="checkbox" value="true" class="form-check-input" checked />
+                            <input name="IsBillable" type="hidden" value="false" />
+                            <label for="TimerIsBillable" class="form-check-label">Таксуемо</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-success w-100">Старт</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+}
